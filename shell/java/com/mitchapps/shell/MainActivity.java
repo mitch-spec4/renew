@@ -120,6 +120,8 @@ public class MainActivity extends Activity {
         statusBg.setBackgroundColor(brand);
         root.addView(statusBg, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0));
         root.addView(web, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        // the window has no insets controller until its content is set, so this comes first
+        setContentView(root);
         if (Build.VERSION.SDK_INT >= 30) {
             w.setDecorFitsSystemWindows(false);
             android.view.WindowInsetsController c = w.getInsetsController();
@@ -138,7 +140,6 @@ public class MainActivity extends Activity {
                 }
             });
         }
-        setContentView(root);
         readFocus(getIntent());
         web.loadUrl(HOME);
     }
@@ -201,13 +202,10 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** Sends a result back to a JavaScript promise waiting on callback id cb. */
+    /** Sends a result back to a JavaScript promise waiting on callback id cb. The payload is JSON: a JSONObject or JSON text. */
     void reply(String cb, Object payload) {
         if (cb == null) return;
-        String json;
-        if (payload == null) json = "null";
-        else if (payload instanceof String) json = JSONObject.quote((String) payload);
-        else json = payload.toString();
+        String json = payload == null ? "null" : payload.toString();
         js("window.__native&&__native.done(" + JSONObject.quote(cb) + "," + json + ")");
     }
 
@@ -274,6 +272,8 @@ public class MainActivity extends Activity {
             pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         boolean images = false;
         for (String t : p.getAcceptTypes()) if (t != null && t.startsWith("image")) images = true;
+        // phones label backup files differently, so a strict type can grey them out
+        if (!images) pick.setType("*/*").removeExtra(Intent.EXTRA_MIME_TYPES);
         Intent chooser = Intent.createChooser(pick, images ? "Add a photo" : "Choose a file");
         cameraUri = null;
         if (images) {

@@ -7,7 +7,7 @@
  */
 window.APP_CONFIG = {
   appId: 'renew',
-  version: '1.0',
+  version: '1.1',
   auth: { provider: 'none' },
   cloud: { provider: 'none', url: '', key: '' },
   email: { provider: 'mailto', endpoint: '' }

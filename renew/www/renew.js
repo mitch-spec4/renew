@@ -24,12 +24,12 @@ const addMonths = (s, m) => { const [y, mo, d] = s.split('-').map(Number); const
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const valLabel = v => (VALS.find(x => x[0] === String(v ?? '')) || VALS[0])[1];
 
-/** Next expiry after renewing on `from`, for a validity like 12, 'dec31' or 'jun30'. */
+/** Next expiry after renewing on `from`, for a validity like 12, 'dec31' or 'jun30'. Always later than `from`. */
 function nextExpiry(from, val) {
   if (!val) return '';
   if (val === 'dec31' || val === 'jun30') {
     const [y] = from.split('-').map(Number); const md = val === 'dec31' ? '-12-31' : '-06-30';
-    const same = y + md; return dn(same) >= dn(from) ? same : (y + 1) + md;
+    const same = y + md; return dn(same) > dn(from) ? same : (y + 1) + md;
   }
   return addMonths(from, +val);
 }
@@ -168,7 +168,7 @@ $('form').onsubmit = e => {
   const t = editing ? { ...editing } : { id: uid(), created: Date.now(), history: [] };
   const removed = (editing?.photos || []).filter(p => !formPhotos.includes(p)); removed.forEach(p => App.files.del(p).catch(() => { }));
   Object.assign(t, { name, cat: $('fCat').value, exp, remind: +$('fRem').value, cost: Number($('fCost').value) || 0, note: $('fNote').value.trim(), owner: $('fOwner').value.trim(), link, val: $('fVal').value, photos: formPhotos });
-  put(t); closeSheets(); toast(editing ? 'Saved' : 'Added ' + name); editing = null;
+  put(t); closeSheets(); toast(editing ? 'Saved' : 'Added ' + name); editing = null; allowReminders();
 };
 
 // ---------- card actions ----------
@@ -229,6 +229,12 @@ function afterChange() {
   const sorted = [...things].sort((a, b) => dn(a.exp) - dn(b.exp));
   App.setWidget({ title: 'Renew · next up', empty: 'Nothing to renew yet. Tap to add your first expiry date.', lines: sorted.slice(0, 4).map(t => ({ l: t.name + (t.owner ? ' · ' + t.owner : ''), date: t.exp, warn: +t.remind || 30 })) });
 }
+/** Android 13+ shows no reminders until the person allows them, so ask once there is something to remind about. */
+async function allowReminders() {
+  if (!App.native || !SET.notify || App.refreshInfo().notify || App.store.get('askedNotify', false)) return;
+  App.store.set('askedNotify', true);
+  if (!await App.askNotifications()) toast('Reminders are off. Turn them on in Settings.');
+}
 function focusThing(id) {
   const tid = String(id).split('-')[0]; closeSheets(); filter = ''; render();
   const el = document.getElementById('t-' + tid); if (!el) return;
@@ -255,10 +261,10 @@ $('setBtn').onclick = () => {
 };
 $('setClose').onclick = () => closeSheets();
 $('setSave').onclick = async () => {
-  SET.notify = $('sNotify').checked; SET.hour = +$('sHour').value; SET.lock = $('sLock').checked;
-  if (SET.notify && App.native) { const ok = await App.askNotifications(); if (!ok) toast('Allow notifications for Renew in your phone settings'); }
-  if (SET.lock && App.native) { const r = await App.unlock('Confirm it is you'); if (!r || !r.ok) { SET.lock = false; toast('Lock not turned on'); } }
-  App.store.set('settings', SET); afterChange(); closeSheets(); toast('Settings saved');
+  SET.notify = $('sNotify').checked; SET.hour = +$('sHour').value; SET.lock = $('sLock').checked; let msg = 'Settings saved';
+  if (SET.notify && App.native) { const ok = await App.askNotifications(); if (!ok) msg = 'Allow notifications for Renew in your phone settings'; }
+  if (SET.lock && App.native) { const r = await App.unlock('Confirm it is you'); if (!r || !r.ok) { SET.lock = false; msg = 'Lock not turned on'; } }
+  App.store.set('settings', SET); afterChange(); closeSheets(); toast(msg);
 };
 function icsText() {
   const pad = s => s.replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
