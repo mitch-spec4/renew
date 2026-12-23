@@ -7,8 +7,8 @@
  */
 window.APP_CONFIG = {
   appId: 'renew',
-  version: '1.1',
-  auth: { provider: 'none', url: '', key: '' },
+  version: '1.2',
+  auth: { provider: 'supabase', url: 'https://eueefsbebudizqytsymv.supabase.co', key: 'sb_publishable_YJF3nZYgPCjzTMWTTGqjrw_-qWbQ7Aj' },
   cloud: { provider: 'none', url: '', key: '' },
   email: { provider: 'mailto', endpoint: '' }
 };

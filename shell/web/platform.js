@@ -79,7 +79,7 @@
       invalid_credentials: 'That email and password do not match.', invalid_grant: 'That email and password do not match.',
       email_not_confirmed: 'Open the link we emailed you first, then sign in.',
       user_already_exists: 'That email already has an account. Sign in instead.', email_exists: 'That email already has an account. Sign in instead.',
-      weak_password: 'Pick a stronger password.', email_address_invalid: 'That email address was not accepted.'
+      weak_password: 'Pick a stronger password.', email_address_not_authorized: 'Sign-up is not open to that email address yet.', email_address_invalid: 'That email address was not accepted.'
     }[code] || (r.status === 429 ? 'Too many tries. Wait a few minutes and try again.' : 'That did not work. Try again in a moment.'));
   }
   function remember(u) {
