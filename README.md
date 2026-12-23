@@ -3,13 +3,11 @@
 Every expiry date in one place, so nothing lapses. Android app, version 1.0.
 
 ## Download on your Android phone
-1. On your phone, open the latest release: https://github.com/mitch-spec4/renew/releases/latest (sign in to GitHub, since this repo is private).
-2. Tap **Renew.apk** to download it, then open it.
+1. On your phone, open https://github.com/mitch-spec4/renew/blob/main/dist/Renew-1.0.apk and sign in to GitHub (this repo is private).
+2. Tap the download button (Download raw file) to save Renew-1.0.apk, then open it.
 3. If Android asks, allow your browser or Files app to install unknown apps, then tap Install.
 4. If Play Protect says it doesn't know the developer, tap Install anyway.
 5. For the widget: long-press your home screen, tap Widgets, find Renew and drag it out.
-
-The same file is also in `dist/Renew-1.0.apk`.
 
 ## What it does
 - Countdown to every expiry, with what needs renewing now and what renewals cost in the next 3 months.
