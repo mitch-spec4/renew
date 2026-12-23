@@ -8,9 +8,9 @@
  */
 window.APP_CONFIG = {
   appId: 'renew',
-  version: '1.2',
+  version: '1.3',
   auth: { provider: 'supabase', url: 'https://eueefsbebudizqytsymv.supabase.co', key: 'sb_publishable_YJF3nZYgPCjzTMWTTGqjrw_-qWbQ7Aj' },
   cloud: { provider: 'none', url: '', key: '' },
   email: { provider: 'mailto', endpoint: '' },
-  updates: { url: '' }
+  updates: { url: 'https://raw.githubusercontent.com/mitch-spec4/renew/main/dist/latest.json' }
 };
