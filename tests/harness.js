@@ -5,7 +5,7 @@ module.exports = async function load(app, opts = {}) {
   const root = path.join(__dirname, '..');
   const www = f => fs.existsSync(path.join(root, app, 'www', f)) ? path.join(root, app, 'www', f) : path.join(root, 'shell', 'web', f);
   let html = fs.readFileSync(www('index.html'), 'utf8');
-  html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, f) => `<script>${fs.readFileSync(www(f), 'utf8')}<\/script>`);
+  html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, f) => `<script>${fs.readFileSync(www(f), 'utf8')}${f === 'config.js' && opts.auth ? 'APP_CONFIG.auth=' + JSON.stringify(opts.auth) : ''}<\/script>`);
   const calls = [], errors = [];
   const dom = new JSDOM(html, {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/index.html',
@@ -15,6 +15,7 @@ module.exports = async function load(app, opts = {}) {
       w.HTMLCanvasElement.prototype.getContext = () => ctx;
       w.HTMLCanvasElement.prototype.toDataURL = () => 'data:image/png;base64,iVBORw0KGgo=';
       if (opts.idb) { const f = require('fake-indexeddb'); w.indexedDB = f.indexedDB; w.IDBKeyRange = f.IDBKeyRange; }
+      if (opts.fetch) w.fetch = opts.fetch;
       w.confirm = () => true;
       w.scrollTo = () => { }; w.HTMLElement.prototype.scrollIntoView = () => { };
       if (opts.storage) for (const [k, v] of Object.entries(opts.storage)) w.localStorage.setItem(k, v);

@@ -98,6 +98,33 @@ h2.sec{font-size:15px;color:var(--soft);font-weight:700;margin:22px 0 8px}
 .lock button{background:#fff;color:#5b3df5;min-height:52px;padding:0 28px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:none;gap:12px;align-items:center;z-index:15;width:max-content;max-width:92vw;font-weight:700}
 .toast.on{display:flex}.toast button{background:var(--vi);color:#fff;min-height:34px;flex:none}
+/* homepage */
+.home{position:fixed;inset:0;z-index:8;background:#5b3df5;color:#fff;display:none;overflow:auto}
+.home.on{display:block}
+.home .in{min-height:100%;max-width:480px;margin:0 auto;padding:20px 22px 22px;display:flex;flex-direction:column}
+.home .logo{font:800 22px/1 Outfit,sans-serif}
+.home h2{font:800 clamp(40px,12.5vw,58px)/.98 Outfit,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.home .lead{margin:12px 0 0;font-size:17px;color:#e6e0ff;text-wrap:pretty}
+.home .acts2{margin-top:20px;display:grid;gap:8px}
+.home button{min-height:52px;font-size:17px}
+.home .big{background:#ffd166;color:#15131f}
+.home .alt{background:#4a2ed8;color:#fff}
+.home .skip{background:transparent;color:#fff;font-size:15px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.home button:focus-visible{outline-color:#fff}
+.docs{flex:1;position:relative;min-height:236px;max-height:340px;margin:14px 0 20px}
+.doc{position:absolute;left:50%;top:50%;width:min(270px,76vw);height:158px;margin:-79px 0 0 calc(min(270px,76vw)/-2);border-radius:16px;padding:16px;color:#15131f;background:#fff;box-shadow:0 10px 26px rgb(21 19 31/.28);animation:shuffle 10.5s infinite cubic-bezier(.6,0,.2,1)}
+.doc:nth-child(2){animation-delay:-7s}.doc:nth-child(3){animation-delay:-3.5s}
+.doc b{display:block;font:700 20px/1.1 Outfit,sans-serif}
+.doc small{font-size:13px;color:#625e75}
+.doc .n{position:absolute;left:16px;bottom:12px;font:800 46px/1 Outfit,sans-serif;color:#d1241a}
+.doc .n i{font:600 14px Manrope,sans-serif;margin-left:6px;color:#625e75}
+.doc .st{position:absolute;right:12px;bottom:18px;padding:5px 10px;border:3px solid #227a4c;border-radius:8px;color:#227a4c;font:800 19px/1 Outfit,sans-serif;rotate:-9deg;animation:stamp 10.5s infinite;animation-delay:inherit}
+@keyframes shuffle{0%,27%{transform:translateY(16px);z-index:3;opacity:1}31%{transform:translate(118%,-6px) rotate(14deg);z-index:3;opacity:0}32%{transform:translateY(-46px) scale(.84) rotate(3deg);z-index:1;opacity:0}36%,60%{transform:translateY(-46px) scale(.84) rotate(3deg);z-index:1;opacity:1}67%,93%{transform:translateY(-15px) scale(.92) rotate(-3deg);z-index:2;opacity:1}100%{transform:translateY(16px);z-index:3;opacity:1}}
+@keyframes stamp{0%,9%{opacity:0;scale:2.1}12%,31%{opacity:1;scale:1}32%,100%{opacity:0;scale:2.1}}
+@media (prefers-reduced-motion:reduce){.doc,.doc .st{animation:none}.doc:nth-child(1){z-index:3;transform:translateY(16px)}.doc:nth-child(2){z-index:2;transform:translateY(-15px) scale(.92) rotate(-3deg)}.doc:nth-child(3){z-index:1;transform:translateY(-46px) scale(.84) rotate(3deg)}}
+@media (max-height:600px){.docs{display:none}.home h2{margin-top:auto;padding-top:24px}}
+.go:disabled{opacity:.6}
+.pw{position:relative}.pw input{padding-right:76px}.pw button{position:absolute;right:4px;top:4px;min-height:40px;padding:0 12px;background:transparent;color:var(--vit);font-size:14px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -146,12 +173,46 @@ h2.sec{font-size:15px;color:var(--soft);font-weight:700;margin:22px 0 8px}
  </form>
 </div>
 
+<section class="home" id="home" aria-labelledby="hTitle"><div class="in">
+ <div class="logo">Renew</div>
+ <div class="docs" aria-hidden="true">
+  <div class="doc"><b>Car insurance</b><small>KDA 123A</small><span class="n">3<i>days left</i></span><span class="st">Renewed</span></div>
+  <div class="doc"><b>Driving licence</b><small>Every 3 years</small><span class="n">9<i>days left</i></span><span class="st">Renewed</span></div>
+  <div class="doc"><b>Business permit</b><small>Ends 31 December</small><span class="n">1<i>day left</i></span><span class="st">Renewed</span></div>
+ </div>
+ <h2 id="hTitle">Renew it before it runs out</h2>
+ <p class="lead">Your licence, insurance, permits and subscriptions, with a reminder before each one expires.</p>
+ <div class="acts2">
+  <button class="big" id="hUp">Create my account</button>
+  <button class="alt" id="hIn">Sign in</button>
+  <button class="skip" id="hSkip">Use Renew without an account</button>
+ </div>
+</div></section>
+
+<div class="sheet" id="authSheet" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+ <form class="panel" id="authForm" novalidate>
+  <h2 id="aTitle"></h2>
+  <div id="aFields">
+   <div id="aNameBox"><label for="aName">Your name</label><input id="aName" autocomplete="name"></div>
+   <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false">
+   <label for="aPass">Password</label><div class="pw"><input id="aPass" type="password"><button type="button" id="aShow">Show</button></div>
+   <p class="note" id="aHint" style="margin:6px 0 0">At least 8 characters.</p>
+  </div>
+  <p id="aDone" hidden></p>
+  <div class="err" id="aErr" role="alert"></div>
+  <button class="go" type="submit" id="aGo"></button>
+  <button class="ghost" type="button" id="aSwap"></button>
+  <button class="ghost" type="button" id="aClose">Close</button>
+ </form>
+</div>
+
 <div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle"><div class="panel">
  <h2 id="setTitle">Settings</h2>
  <label class="tg"><input type="checkbox" id="sNotify"> Phone reminders before things expire</label>
  <div class="two"><div><label for="sHour">Remind me at</label><select id="sHour"></select></div><div></div></div>
  <label class="tg"><input type="checkbox" id="sLock"> Lock Renew with my fingerprint or phone PIN</label>
  <p class="note" id="lockNote"></p>
+ <div id="acct" hidden><p class="note" id="acctWho" style="margin:14px 0 0"></p><button class="ghost" id="acctBtn"></button></div>
  <button class="go" id="setSave">Save</button>
  <button class="ghost" id="icsBtn">Put every expiry in my calendar (.ics file)</button>
  <button class="ghost" id="exportBtn">Back up everything to a file</button>

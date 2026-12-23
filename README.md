@@ -42,7 +42,7 @@ The build needs the signing key in `signing/`, which is kept off GitHub on purpo
 
 ## Ready for publishing later
 All outside services go through `shell/web/platform.js` and `renew/www/config.js`:
-- **Sign-in:** `App.auth`. Set `auth.provider` and add the provider's SDK (Firebase Auth or Supabase Auth).
+- **Sign-up and sign-in:** `App.auth` uses Supabase Auth. Set `auth.provider: 'supabase'`, `url` and `key` (the publishable key) in `config.js`. Until then the homepage shows only "Get started". Accounts do not sync items yet.
 - **Cloud sync and backup:** every save passes through `App.store.set`, which feeds `App.sync`. Set `cloud.provider`, url and key.
 - **Email:** `App.mail.send({to, subject, body})` opens the mail app today. Set `email.provider: 'server'` and an `endpoint` to send directly.
 - **Play Store:** needs an app bundle (.aab), a privacy policy and a Play Console account.

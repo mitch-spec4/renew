@@ -236,7 +236,7 @@ async function allowReminders() {
   if (!await App.askNotifications()) toast('Reminders are off. Turn them on in Settings.');
 }
 function focusThing(id) {
-  const tid = String(id).split('-')[0]; closeSheets(); filter = ''; render();
+  const tid = String(id).split('-')[0]; closeSheets(); $('home').classList.remove('on'); filter = ''; render();
   const el = document.getElementById('t-' + tid); if (!el) return;
   el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); el.querySelector('.renew').hidden = false; setTimeout(() => el.classList.remove('flash'), 1600);
 }
@@ -257,6 +257,8 @@ $('setBtn').onclick = () => {
   $('sNotify').checked = !!SET.notify; $('sHour').value = String(SET.hour || 9); $('sLock').checked = !!SET.lock;
   $('lockNote').textContent = App.native && App.info.secure === false ? 'Set a screen lock on your phone first, then this works.' : '';
   $('aboutLine').textContent = 'Renew ' + (App.info.version || App.config.version) + (App.native ? ' · phone app' : '');
+  const me = App.auth.user(); $('acct').hidden = me.local && !App.auth.ready;
+  $('acctWho').textContent = me.local ? 'You are using Renew without an account.' : 'Signed in as ' + me.email; $('acctBtn').textContent = me.local ? 'Create an account or sign in' : 'Sign out';
   openSheet('setSheet');
 };
 $('setClose').onclick = () => closeSheets();
@@ -291,6 +293,43 @@ $('importFile').onchange = async () => {
   } catch (e) { toast('That file is not a Renew backup'); }
 };
 
+// ---------- homepage and account ----------
+let authMode = 'up';
+function showHome() {
+  $('hUp').hidden = $('hIn').hidden = !App.auth.ready;
+  $('hSkip').className = App.auth.ready ? 'skip' : 'big'; $('hSkip').textContent = App.auth.ready ? 'Use Renew without an account' : 'Get started';
+  $('home').classList.add('on');
+}
+function leaveHome() { App.store.set('homeSeen', true); $('home').classList.remove('on'); }
+function openAuth(mode) {
+  authMode = mode; const up = mode === 'up';
+  $('aTitle').textContent = up ? 'Create your account' : 'Welcome back'; $('aGo').textContent = up ? 'Create my account' : 'Sign in';
+  $('aSwap').textContent = up ? 'I already have an account' : 'I need an account';
+  $('aNameBox').hidden = $('aHint').hidden = !up; $('aPass').autocomplete = up ? 'new-password' : 'current-password';
+  $('aFields').hidden = $('aGo').hidden = false; $('aDone').hidden = true; $('aErr').textContent = ''; $('aPass').value = '';
+  $('aPass').type = 'password'; $('aShow').textContent = 'Show';
+  openSheet('authSheet');
+}
+$('hUp').onclick = () => openAuth('up'); $('hIn').onclick = () => openAuth('in'); $('hSkip').onclick = leaveHome;
+$('aSwap').onclick = () => openAuth(authMode === 'up' ? 'in' : 'up'); $('aClose').onclick = () => closeSheets();
+$('aShow').onclick = () => { const h = $('aPass').type === 'password'; $('aPass').type = h ? 'text' : 'password'; $('aShow').textContent = h ? 'Hide' : 'Show'; };
+$('acctBtn').onclick = () => { closeSheets(); if (App.auth.user().local) { openAuth('up'); return; } App.auth.signOut(); showHome(); toast('Signed out. Your items are still on this phone.'); };
+$('authForm').onsubmit = async e => {
+  e.preventDefault(); if ($('aGo').disabled) return;
+  const up = authMode === 'up', name = $('aName').value.trim(), email = $('aEmail').value.trim(), password = $('aPass').value;
+  const bad = (m, id) => { $('aErr').textContent = m; $(id).focus(); };
+  if (up && !name) return bad('Add your name.', 'aName');
+  if (!/^\S+@\S+\.\S+$/.test(email)) return bad('Check your email address.', 'aEmail');
+  if (up ? password.length < 8 : !password) return bad(up ? 'Use at least 8 characters for your password.' : 'Enter your password.', 'aPass');
+  const label = $('aGo').textContent; $('aGo').disabled = true; $('aGo').textContent = 'One moment'; $('aErr').textContent = '';
+  try {
+    const r = await (up ? App.auth.signUp({ name, email, password }) : App.auth.signIn({ email, password })); $('aPass').value = '';
+    if (r.confirm) { openAuth('in'); $('aTitle').textContent = 'Check your email'; $('aDone').textContent = `We sent a link to ${email}. Open it, then come back and sign in.`; $('aDone').hidden = false; return; }
+    closeSheets(); leaveHome(); toast(r.user.name ? 'Welcome, ' + r.user.name : 'Signed in');
+  } catch (err) { $('aErr').textContent = err.message; }
+  finally { $('aGo').disabled = false; if ($('aGo').textContent === 'One moment') $('aGo').textContent = label; }
+};
+
 // ---------- sheets and back button ----------
 function openSheet(id) { $(id).classList.add('on'); }
 function closeSheets() { let any = false; document.querySelectorAll('.sheet.on').forEach(s => { s.classList.remove('on'); any = true; }); return any; }
@@ -301,6 +340,6 @@ App.on('focus', id => focusThing(id));
 
 // ---------- start ----------
 things.forEach(t => { t.history = t.history || []; t.photos = t.photos || []; });
-render(); afterChange(); doLock();
+render(); afterChange(); if (App.auth.user().local && !App.store.get('homeSeen', false)) showHome(); doLock();
 window.Renew = { nextExpiry, reminderList, forecast, icsText, addPhotoData, get things() { return things; }, focusThing };
 })();

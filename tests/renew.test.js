@@ -42,6 +42,18 @@ const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd
     await add('Two'); ok(p.calls.filter(c => c[0] === 'askNotifications').length === 1, 'asks only once');
     p.click('setBtn'); p.$('sLock').checked = true; p.click('setSave'); await p.wait(40);
     ok(p.$('tMsg').textContent === 'Lock not turned on', 'says when the lock was not turned on'); }
+  // homepage: without a server it only offers to start; with one, people can sign up, sign in and sign out
+  { const p = await load('renew', { idb: true }); ok(p.$('home').classList.contains('on') && p.$('hUp').hidden && p.$('hSkip').textContent === 'Get started', 'homepage without accounts');
+    p.click('hSkip'); ok(!p.$('home').classList.contains('on') && p.w.App.store.get('homeSeen'), 'homepage dismissed for good'); }
+  { const sent = []; let next; const p = await load('renew', { idb: true, auth: { provider: 'supabase', url: 'https://x.test', key: 'pk' }, fetch: async (u, o) => { sent.push([u, JSON.parse(o.body), o.headers.apikey]); return { ok: next[0] < 400, status: next[0], json: async () => next[1] }; } });
+    const go = async (n, e, pw) => { p.$('aName').value = n; p.$('aEmail').value = e; p.$('aPass').value = pw; p.submit('authForm'); await p.wait(20); };
+    p.click('hUp'); await go('Ann', 'ann@x.test', 'short'); ok(!sent.length && p.$('aErr').textContent.includes('8 characters'), 'short password stopped');
+    next = [422, { error_code: 'user_already_exists' }]; await go('Ann', 'ann@x.test', 'longenough'); ok(p.$('aErr').textContent.includes('already has an account') && !p.$('aGo').disabled, 'existing email explained');
+    next = [200, { id: 'u1', email: 'ann@x.test', identities: [{}] }]; await go('Ann', 'ann@x.test', 'longenough');
+    ok(sent[1][0] === 'https://x.test/auth/v1/signup' && sent[1][1].data.name === 'Ann' && sent[1][2] === 'pk' && p.$('aTitle').textContent === 'Check your email' && p.$('home').classList.contains('on'), 'sign up asks to confirm email');
+    next = [200, { access_token: 't', user: { id: 'u1', email: 'ann@x.test', user_metadata: { name: 'Ann' } } }]; await go('', 'ann@x.test', 'longenough');
+    ok(p.w.App.auth.user().email === 'ann@x.test' && !p.$('home').classList.contains('on') && !JSON.stringify(p.w.localStorage).includes('longenough'), 'signed in, password not kept');
+    p.click('setBtn'); ok(p.$('acctWho').textContent.includes('ann@x.test'), 'settings show the account'); p.click('acctBtn'); ok(p.w.App.auth.user().local && p.$('home').classList.contains('on'), 'signed out'); }
   // renew the gym with the usual period, paying 4500
   const gym = w.Renew.things.find(x => x.name === 'Gym'); const el = $('t-' + gym.id);
   click(el.querySelector('[data-a=renew]')); el.querySelector('.own input[type=number]').value = '4500';

@@ -63,16 +63,42 @@
     keys: () => tx('readonly', s => s.getAllKeys())
   };
 
-  // ---------- account (placeholder until a provider is set in config.js) ----------
+  // ---------- account ----------
+  // Supabase Auth over its web API: set auth: { provider: 'supabase', url, key } in config.js (key = the publishable key).
+  // Only the name and email are kept on the phone, never the password.
+  const NOBODY = { id: 'local', name: '', email: '', local: true };
+  async function authCall(path, body) {
+    let r, d = {};
+    try {
+      r = await fetch(CFG.auth.url.replace(/\/$/, '') + '/auth/v1/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.auth.key }, body: JSON.stringify(body) });
+    } catch (e) { throw new Error('No connection. Check your internet and try again.'); }
+    try { d = await r.json(); } catch (e) { }
+    if (r.ok) return d;
+    const code = d.error_code || d.error || '';
+    throw new Error({
+      invalid_credentials: 'That email and password do not match.', invalid_grant: 'That email and password do not match.',
+      email_not_confirmed: 'Open the link we emailed you first, then sign in.',
+      user_already_exists: 'That email already has an account. Sign in instead.', email_exists: 'That email already has an account. Sign in instead.',
+      weak_password: 'Pick a stronger password.', email_address_invalid: 'That email address was not accepted.'
+    }[code] || (r.status === 429 ? 'Too many tries. Wait a few minutes and try again.' : 'That did not work. Try again in a moment.'));
+  }
+  function remember(u) {
+    store.set('profile', { id: u.id, name: (u.user_metadata || {}).name || '', email: u.email, local: false });
+    return auth.user();
+  }
   const auth = {
     provider: CFG.auth.provider,
-    user() { return store.get('profile', { id: 'local', name: '', email: '', local: true }); },
-    setProfile(p) { store.set('profile', Object.assign(auth.user(), p)); },
-    async signIn() {
-      if (CFG.auth.provider === 'none') throw new Error('Sign-in is not set up yet. Add a provider in config.js.');
-      throw new Error('Provider ' + CFG.auth.provider + ' needs its SDK added (see README).');
+    ready: CFG.auth.provider === 'supabase' && !!CFG.auth.url && !!CFG.auth.key,
+    user() { return store.get('profile', NOBODY); },
+    /** Resolves to { user } when signed in, or { confirm: true } when the person must open an emailed link first. */
+    async signUp({ name, email, password }) {
+      const d = await authCall('signup', { email, password, data: { name } });
+      if (d.access_token) return { user: remember(d.user) };
+      if (d.identities && !d.identities.length) throw new Error('That email already has an account. Sign in instead.');
+      return { confirm: true };
     },
-    async signOut() { }
+    async signIn({ email, password }) { return { user: remember((await authCall('token?grant_type=password', { email, password })).user) }; },
+    signOut() { store.del('profile'); }
   };
 
   // ---------- cloud sync (placeholder: pushes go nowhere until configured) ----------
