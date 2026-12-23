@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Renew",
+    "slug": "renew",
+    "version": "1.3.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": true
+    },
+    "plugins": [
+      "expo-notifications",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Unlock Renew with Face ID."
+        }
+      ]
+    ]
+  }
+}

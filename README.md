@@ -35,6 +35,13 @@ Needs Android 7 or newer.
 - Renews every: tap "I renewed it today" and it works out the new expiry. Kenyan presets such as the business permit ending 31 Dec and the KRA return due 30 June.
 - Renewal history, money spent this year, a 12-month cost chart, filters by car or person, renew-online links, calendar (.ics) export, backup with photos.
 
+## Run it in Expo Go
+The `expo/` folder runs the same app inside Expo Go (SDK 58) on Android and iPhone:
+```
+cd expo && npm install && npm start      then scan the code with Expo Go
+```
+Expo Go cannot show the home screen widget, and it keeps its own items, separate from the installed app. After changing `renew/www` or `shell/web`, run `node tools/build_expo.js`.
+
 ## Code
 ```
 renew/www/          the app itself (index.html, renew.js, config.js)
@@ -42,6 +49,7 @@ renew/res/          app name, colours, themes
 shell/java/      the Android part (screen, phone bridge, reminders, widget, file sharing)
 shell/web/       platform.js (phone features and future services) and fonts
 tools/build.sh   builds a signed APK:  tools/build.sh 5 1.4   (version code, version name)
+expo/            the Expo version: App.js (screen), phone.js (phone features), web.js (made by tools/build_expo.js)
 tests/           node tests/renew.test.js  (needs jsdom and fake-indexeddb)
 ```
 To release an update: raise `version` in `renew/www/config.js`, build the APK, then change `dist/latest.json` to the new version and APK link. Phones see it once both files are on `main`.
