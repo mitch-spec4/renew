@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Renew</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--bg:#ffffff;--ink:#15131f;--soft:#625e75;--card:#f6f5fb;--line:#e5e2f1;--vi:#5b3df5;--vi2:#ece8ff;--vit:#5b3df5;--red:#d1241a;--amb:#a96400;--ok:#227a4c}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0d14;--ink:#f1effa;--soft:#a7a2bd;--card:#1a1824;--line:#2c2939;--vi2:#241d4d;--vit:#c8bcff;--red:#ff6b60;--amb:#ffb74a;--ok:#5cd398}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--vi);outline-offset:2px}
+input,select{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 5px}
+.top{background:var(--vi);color:#fff;padding:16px 16px 20px}
+.wrap{max-width:680px;margin:0 auto}
+.tt{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top h1{font-size:34px;font-weight:800}
+.top p{margin:4px 0 0;opacity:.85}
+.top .ib{background:rgb(255 255 255/.16);color:#fff;min-height:40px;padding:0 12px}
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.hero div{background:rgb(255 255 255/.14);border-radius:14px;padding:10px}
+.hero b{display:block;font-size:22px;line-height:1.1;font-weight:800}
+.hero span{font-size:12px;opacity:.85}
+.hero .hot{background:#fff;color:#5b3df5}
+.ring{display:flex;align-items:center;gap:12px;margin-top:12px;background:rgb(255 255 255/.12);border-radius:14px;padding:10px 12px}
+.ring svg{flex:none}
+.ring small{display:block;opacity:.85;font-size:13px}
+main{padding:16px 16px 40px}
+.addBtn{width:100%;background:var(--ink);color:var(--bg);min-height:52px;font-size:17px}
+.filters{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px}
+.filters button{flex:none;background:var(--card);border:1.5px solid var(--line);min-height:36px;font-size:14px;padding:0 12px;border-radius:999px}
+.filters button[aria-pressed=true]{background:var(--vi);border-color:var(--vi);color:#fff}
+h2.sec{font-size:15px;color:var(--soft);font-weight:700;margin:22px 0 8px}
+.list{display:grid;gap:10px}
+.th{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;transition:box-shadow .3s}
+.th.late{border-color:var(--red)}.th.soon{border-color:var(--amb)}
+.th.flash{box-shadow:0 0 0 4px var(--vi)}
+.th h3{font-size:19px;font-weight:800}
+.th .sub{font-size:14px;color:var(--soft);grid-column:1}
+.cnt{grid-row:1/3;grid-column:2;text-align:right;font-weight:800;font-size:28px;line-height:1}
+.cnt small{display:block;font-size:12px;font-weight:600;color:var(--soft);margin-top:3px}
+.late .cnt{color:var(--red)}.soon .cnt{color:var(--amb)}.ok .cnt{color:var(--ok)}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--vi2);color:var(--vit);margin-right:6px}
+.pics{grid-column:1/-1;display:flex;gap:8px;margin-top:8px;overflow-x:auto}
+.pics img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1.5px solid var(--line);flex:none}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts button{background:var(--bg);border:1.5px solid var(--line);font-size:14px;min-height:40px;padding:0 12px;border-radius:10px}
+.acts .main{background:var(--vi);color:#fff;border-color:var(--vi)}
+.renew{grid-column:1/-1;margin-top:10px;border-top:1.5px dashed var(--line);padding-top:10px}
+.renew p{margin:0 0 6px;font-weight:700;font-size:14px}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{background:var(--vi2);color:var(--vit);min-height:38px;font-size:14px}
+.quick .usual{background:var(--vi);color:#fff}
+.own{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:8px;margin-top:8px}.own button{background:var(--vi);color:#fff}
+.empty{text-align:center;color:var(--soft);padding:18px 6px 4px}
+.empty h2{color:var(--ink);font-size:26px;margin-bottom:6px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.presets button{background:var(--card);border:1.5px solid var(--line);min-height:42px;font-size:14px}
+.money{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-top:22px}
+.money h2{font-size:18px;margin-bottom:4px}
+.money .row{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:4px 0}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:120px;margin-top:12px}
+.bars div{background:var(--vi);border-radius:6px 6px 2px 2px;min-height:3px;position:relative}
+.bars div.zero{background:var(--line)}
+.blabels{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:11px;color:var(--soft);text-align:center;margin-top:4px}
+.sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 24px}
+.panel h2{font-size:24px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.go{background:var(--vi);color:#fff;width:100%;margin-top:16px;min-height:50px}
+.ghost{background:transparent;border:1.5px solid var(--line);width:100%;margin-top:8px}
+.smart{background:var(--vi2);color:var(--vit);width:100%;margin-top:10px;min-height:42px;font-size:14px}
+.err{color:var(--red);font-size:14px;min-height:1em;margin-top:8px}
+.fpics{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.fpics .ph{position:relative}
+.fpics img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1.5px solid var(--line)}
+.fpics .ph button{position:absolute;top:-8px;right:-8px;min-height:28px;width:28px;padding:0;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px}
+.fpics .addp{width:72px;height:72px;min-height:72px;padding:0;border:1.5px dashed var(--line);background:transparent;color:var(--soft);font-size:13px}
+.tg{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600}
+.tg input{width:22px;height:22px;accent-color:var(--vi);flex:none}
+.note{font-size:13px;color:var(--soft)}
+.viewer{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:12}
+.viewer.on{display:flex}
+.viewer img{flex:1;object-fit:contain;width:100%;min-height:0}
+.viewer .vb{display:flex;gap:8px;padding:12px}
+.viewer .vb button{flex:1;background:#222;color:#fff}
+.lock{position:fixed;inset:0;background:var(--vi);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:20;text-align:center;padding:24px}
+.lock.on{display:flex}
+.lock h2{font-size:32px}
+.lock button{background:#fff;color:#5b3df5;min-height:52px;padding:0 28px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:none;gap:12px;align-items:center;z-index:15;max-width:92vw;font-weight:700}
+.toast.on{display:flex}.toast button{background:var(--vi);color:#fff;min-height:34px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <div class="tt"><h1>Renew</h1><button class="ib" id="setBtn" aria-label="Settings">⚙</button></div>
+ <p>Every expiry date in one place, so nothing lapses.</p>
+ <div class="hero" id="hero"></div>
+ <div class="ring" id="ring"></div>
+</div></header>
+<main class="wrap">
+ <button class="addBtn" id="addBtn">+ Add something that expires</button>
+ <div class="filters" id="filters"></div>
+ <div id="out"></div>
+ <section class="money" id="money"></section>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+ <form class="panel" id="form" novalidate>
+  <h2 id="sTitle">Add something</h2>
+  <label for="fName">What expires?</label>
+  <input id="fName" autocomplete="off" placeholder="e.g. Car insurance">
+  <div class="two">
+   <div><label for="fCat">Type</label><select id="fCat"></select></div>
+   <div><label for="fOwner">Whose? (optional)</label><input id="fOwner" autocomplete="off" placeholder="e.g. KDA 123A, Mum" list="owners"><datalist id="owners"></datalist></div>
+  </div>
+  <div class="two">
+   <div><label for="fExp">Expires on</label><input id="fExp" type="date"></div>
+   <div><label for="fVal">Renews every</label><select id="fVal"></select></div>
+  </div>
+  <button type="button" class="smart" id="smartBtn">I renewed it today, work out the expiry</button>
+  <div class="two">
+   <div><label for="fRem">Warn me</label><select id="fRem"><option value="7">1 week before</option><option value="14">2 weeks before</option><option value="30" selected>1 month before</option><option value="60">2 months before</option><option value="90">3 months before</option><option value="180">6 months before</option></select></div>
+   <div><label for="fCost">Renewal cost (KES)</label><input id="fCost" type="number" inputmode="numeric" min="0" placeholder="Optional"></div>
+  </div>
+  <label for="fLink">Where you renew it (optional link)</label>
+  <input id="fLink" type="url" autocomplete="off" placeholder="e.g. https://www.ecitizen.go.ke">
+  <label for="fNote">Note (optional)</label>
+  <input id="fNote" autocomplete="off" placeholder="e.g. Policy number, agent's name">
+  <label>Photos of the document</label>
+  <div class="fpics" id="fPics"></div>
+  <input type="file" id="photoIn" accept="image/*" hidden>
+  <div class="err" id="fErr"></div>
+  <button class="go" type="submit" id="saveBtn">Save</button>
+  <button class="ghost" type="button" id="cancel">Cancel</button>
+ </form>
+</div>
+
+<div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle"><div class="panel">
+ <h2 id="setTitle">Settings</h2>
+ <label class="tg"><input type="checkbox" id="sNotify"> Phone reminders before things expire</label>
+ <div class="two"><div><label for="sHour">Remind me at</label><select id="sHour"></select></div><div></div></div>
+ <label class="tg"><input type="checkbox" id="sLock"> Lock Renew with my fingerprint or phone PIN</label>
+ <p class="note" id="lockNote"></p>
+ <button class="go" id="setSave">Save</button>
+ <button class="ghost" id="icsBtn">Put every expiry in my calendar (.ics file)</button>
+ <button class="ghost" id="exportBtn">Back up everything to a file</button>
+ <button class="ghost" id="importBtn">Restore from a backup file</button>
+ <input type="file" id="importFile" accept="application/json,.json" hidden>
+ <button class="ghost" id="setClose">Close</button>
+ <p class="note" id="aboutLine" style="text-align:center"></p>
+</div></div>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo"><img id="vImg" alt="Document photo"><div class="vb"><button id="vShare">Share</button><button id="vDel">Delete</button><button id="vClose">Close</button></div></div>
+<div class="lock" id="lock"><h2>Renew is locked</h2><p>Your documents are private.</p><button id="unlockBtn">Unlock</button></div>
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn" type="button">Undo</button></div>
+<script src="config.js"></script>
+<script src="platform.js"></script>
+<script src="renew.js"></script>
+</body>
+</html>

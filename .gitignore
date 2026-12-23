@@ -1,0 +1,3 @@
+# the signing key and its password stay off GitHub
+signing/
+node_modules/
