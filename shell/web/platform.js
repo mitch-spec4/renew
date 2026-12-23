@@ -108,6 +108,25 @@
     push(key, val) { if (sync.enabled) sync.queue.push({ key, val, at: Date.now() }); }
   };
 
+  // ---------- app updates ----------
+  /** True when version a (like '1.10') is later than b (like '1.9'). */
+  function newer(a, b) {
+    const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+    return false;
+  }
+  const updates = {
+    ready: !!N && !!(CFG.updates && CFG.updates.url),
+    /** Resolves to { version, apk, notes } when a later version is out, null when up to date. Throws when offline. */
+    async check() {
+      if (!updates.ready) return null;
+      const r = await fetch(CFG.updates.url, { cache: 'no-store' });
+      if (!r.ok) throw new Error('update check failed');
+      const d = await r.json();
+      return /^\d+(\.\d+)*$/.test(d.version) && /^https:\/\//.test(d.apk) && newer(d.version, info.version || CFG.version) ? { version: d.version, apk: d.apk, notes: String(d.notes || '') } : null;
+    }
+  };
+
   // ---------- email ----------
   const mail = {
     send({ to = '', subject = '', body = '' }) {
@@ -173,7 +192,7 @@
     refreshInfo() { try { if (N) Object.assign(info, JSON.parse(N.info())); } catch (e) { } return info; },
     on(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); },
     off(ev, fn) { listeners[ev] = (listeners[ev] || []).filter(f => f !== fn); },
-    store, files, auth, sync, mail,
+    store, files, auth, sync, mail, updates,
     open, copy, share, shareImage, saveFile, speech,
     pickContact: () => N ? call('pickContact') : Promise.resolve({ error: 'unavailable' }),
     unlock: title => N ? call('unlock', title || 'Unlock') : Promise.resolve({ ok: true, noLock: true }),

@@ -54,6 +54,11 @@ const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd
     next = [200, { access_token: 't', user: { id: 'u1', email: 'ann@x.test', user_metadata: { name: 'Ann' } } }]; await go('', 'ann@x.test', 'longenough');
     ok(p.w.App.auth.user().email === 'ann@x.test' && !p.$('home').classList.contains('on') && !JSON.stringify(p.w.localStorage).includes('longenough'), 'signed in, password not kept');
     p.click('setBtn'); ok(p.$('acctWho').textContent.includes('ann@x.test'), 'settings show the account'); p.click('acctBtn'); ok(p.w.App.auth.user().local && p.$('home').classList.contains('on'), 'signed out'); }
+  // updates: offers a later version only, opens the download, stays quiet when offline
+  { let d = { version: '1.10', apk: 'https://x.test/a.apk', notes: 'New look' }; const p = await load('renew', { idb: true, updates: { url: 'https://x.test/v.json' }, fetch: async () => { if (!d) throw new Error('offline'); return { ok: true, json: async () => d }; } }); await p.wait(20);
+    ok(!p.$('upd').hidden && p.$('updT').textContent.includes('1.10') && p.$('updN').textContent === 'New look', 'update offered'); p.click('updBtn'); ok(p.last('open')[1] === 'https://x.test/a.apk', 'update opens the download');
+    d.version = '1.0'; p.click('updCheck'); await p.wait(20); ok(p.$('upd').hidden && p.$('tMsg').textContent.includes('latest'), 'same version is not offered');
+    d = null; p.click('updCheck'); await p.wait(20); ok(p.$('tMsg').textContent.includes('Could not check'), 'offline explained'); }
   // renew the gym with the usual period, paying 4500
   const gym = w.Renew.things.find(x => x.name === 'Gym'); const el = $('t-' + gym.id);
   click(el.querySelector('[data-a=renew]')); el.querySelector('.own input[type=number]').value = '4500';

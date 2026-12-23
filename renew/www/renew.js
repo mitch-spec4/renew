@@ -259,6 +259,7 @@ $('setBtn').onclick = () => {
   $('aboutLine').textContent = 'Renew ' + (App.info.version || App.config.version) + (App.native ? ' · phone app' : '');
   const me = App.auth.user(); $('acct').hidden = me.local && !App.auth.ready;
   $('acctWho').textContent = me.local ? 'You are using Renew without an account.' : 'Signed in as ' + me.email; $('acctBtn').textContent = me.local ? 'Create an account or sign in' : 'Sign out';
+  $('updCheck').hidden = !App.updates.ready;
   openSheet('setSheet');
 };
 $('setClose').onclick = () => closeSheets();
@@ -292,6 +293,21 @@ $('importFile').onchange = async () => {
     things = d.things || []; SET = Object.assign(SET, d.settings || {}); App.store.set('settings', SET); persist(); render(); closeSheets(); toast('Backup restored');
   } catch (e) { toast('That file is not a Renew backup'); }
 };
+
+// ---------- app updates: look at most every 6 hours, and stay quiet when offline ----------
+let update = null, checkedAt = 0;
+async function checkUpdate(asked) {
+  if (!App.updates.ready || (!asked && Date.now() - checkedAt < 6 * 36e5)) return;
+  try {
+    update = await App.updates.check(); checkedAt = Date.now();
+    $('upd').hidden = !update;
+    if (update) { $('updT').textContent = `Renew ${update.version} is ready`; $('updN').textContent = update.notes || 'Your items stay as they are.'; }
+    if (asked) { closeSheets(); if (update) scrollTo(0, 0); else toast('You have the latest version'); }
+  } catch (e) { if (asked) { closeSheets(); toast('Could not check. Try again when you are online.'); } }
+}
+$('updBtn').onclick = () => { if (update) { App.open(update.apk); toast('Open the downloaded file to install'); } };
+$('updCheck').onclick = () => checkUpdate(true);
+App.on('resume', () => checkUpdate());
 
 // ---------- homepage and account ----------
 let authMode = 'up';
@@ -340,6 +356,6 @@ App.on('focus', id => focusThing(id));
 
 // ---------- start ----------
 things.forEach(t => { t.history = t.history || []; t.photos = t.photos || []; });
-render(); afterChange(); if (App.auth.user().local && !App.store.get('homeSeen', false)) showHome(); doLock();
+render(); afterChange(); if (App.auth.user().local && !App.store.get('homeSeen', false)) showHome(); doLock(); checkUpdate();
 window.Renew = { nextExpiry, reminderList, forecast, icsText, addPhotoData, get things() { return things; }, focusThing };
 })();
