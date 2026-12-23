@@ -21,14 +21,14 @@ module.exports = async function load(app, opts = {}) {
       const answers = opts.answers || {};
       const rec = (name) => (...a) => { calls.push([name, ...a]); };
       w.Native = {
-        info: () => JSON.stringify({ platform: 'android', version: '1.0', sdk: 34, secure: true, notify: true }),
+        info: () => JSON.stringify({ platform: 'android', version: '1.0', sdk: 34, secure: true, notify: opts.notify !== false }),
         share: rec('share'), shareFile: rec('shareFile'), copy: rec('copy'), open: rec('open'), toast: rec('toast'), vibrate: rec('vibrate'),
         setReminders: rec('setReminders'), setWidget: rec('setWidget'),
         speech: (cb, p) => { calls.push(['speech', p]); setTimeout(() => w.__native.done(cb, answers.speech || { text: '' }), 5); },
         pickContact: cb => { calls.push(['pickContact']); setTimeout(() => w.__native.done(cb, answers.contact || { error: 'cancelled' }), 5); },
         saveFile: (cb, n, m, c) => { calls.push(['saveFile', n, m, c]); setTimeout(() => w.__native.done(cb, { ok: true }), 5); },
         unlock: (cb, t) => { calls.push(['unlock', t]); setTimeout(() => w.__native.done(cb, answers.unlock || { ok: true }), 5); },
-        askNotifications: cb => { calls.push(['askNotifications']); setTimeout(() => w.__native.done(cb, true), 5); }
+        askNotifications: cb => { calls.push(['askNotifications']); setTimeout(() => w.__native.done(cb, answers.notify !== false), 5); }
       };
       w.addEventListener('error', e => errors.push(e.message));
     }

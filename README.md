@@ -1,13 +1,24 @@
 # Renew
 
-Every expiry date in one place, so nothing lapses. Android app, version 1.0.
+Every expiry date in one place, so nothing lapses. Android app, version 1.1.
 
 ## Download on your Android phone
-1. On your phone, open https://github.com/mitch-spec4/renew/blob/main/dist/Renew-1.0.apk and sign in to GitHub (this repo is private).
-2. Tap the download button (Download raw file) to save Renew-1.0.apk, then open it.
+Needs Android 7 or newer.
+1. On your phone, sign in to GitHub in your browser (this repo is private), then open [dist/Renew-1.1.apk](dist/Renew-1.1.apk).
+2. Tap the download button (Download raw file) to save Renew-1.1.apk, then open it.
 3. If Android asks, allow your browser or Files app to install unknown apps, then tap Install.
 4. If Play Protect says it doesn't know the developer, tap Install anyway.
-5. For the widget: long-press your home screen, tap Widgets, find Renew and drag it out.
+5. When you save your first item, tap Allow so Renew can remind you.
+6. For the widget: long-press your home screen, tap Widgets, find Renew and drag it out.
+
+**Already have 1.0?** Version 1.1 is signed with a new key, so Android will not install it over 1.0. In 1.0, open Settings and tap "Back up everything to a file" (1.0 says "Backup not saved" even when it worked, so check the file is there). Then uninstall 1.0, install 1.1, and use "Restore from a backup file".
+
+## New in 1.1
+- Opens on phones in dark mode (1.0 crashed at launch on Android 11 and newer).
+- Fingerprint or PIN lock can be turned on and unlocked.
+- Asks for permission to send reminders when you save your first item (Android 13 and newer).
+- Business permit and KRA items move on a year when renewed, and are counted once in the cost forecast.
+- Backups report correctly whether they were saved, and any backup file can be picked when restoring.
 
 ## What it does
 - Countdown to every expiry, with what needs renewing now and what renewals cost in the next 3 months.
@@ -24,7 +35,7 @@ renew/www/          the app itself (index.html, renew.js, config.js)
 renew/res/          app name, colours, themes
 shell/java/      the Android part (screen, phone bridge, reminders, widget, file sharing)
 shell/web/       platform.js (phone features and future services) and fonts
-tools/build.sh   builds a signed APK:  tools/build.sh 2 1.1   (version code, version name)
+tools/build.sh   builds a signed APK:  tools/build.sh 3 1.2   (version code, version name)
 tests/           node tests/renew.test.js  (needs jsdom and fake-indexeddb)
 ```
 The build needs the signing key in `signing/`, which is kept off GitHub on purpose. Every update must be signed with the same key, or phones will refuse to install it over the old version.

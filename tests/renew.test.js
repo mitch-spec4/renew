@@ -30,6 +30,18 @@ const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd
   ok(w.__native.back() === true && $('out').querySelectorAll('.th').length === 4, 'back clears filter');
   // validity maths
   ok(w.Renew.nextExpiry('2026-03-15', 'dec31') === '2026-12-31' && w.Renew.nextExpiry('2026-12-31', 'jun30') === '2027-06-30' && w.Renew.nextExpiry('2026-01-31', 1) === '2026-02-28', 'validity maths');
+  // yearly fixed dates: renewing on the date itself moves on a year, and is counted once
+  ok(w.Renew.nextExpiry('2026-12-31', 'dec31') === '2027-12-31' && w.Renew.nextExpiry('2026-06-30', 'jun30') === '2027-06-30', 'fixed dates move on a year');
+  { const y = new Date().getFullYear(), p = await load('renew', { idb: true }); p.click('addBtn'); p.$('fName').value = 'Permit'; p.$('fExp').value = y + '-12-31'; p.$('fVal').value = 'dec31'; p.$('fCost').value = '15000'; p.submit('form');
+    ok(p.w.Renew.forecast().reduce((s, x) => s + x.sum, 0) === 15000, 'yearly permit counted once in forecast');
+    ok(!p.last('askNotifications'), 'no permission prompt when already allowed'); }
+  // new phone: first save asks for notifications, once, and says so if refused
+  { const p = await load('renew', { idb: true, notify: false, answers: { notify: false, unlock: { ok: false } } });
+    const add = async n => { p.click('addBtn'); p.$('fName').value = n; p.$('fExp').value = plus(40); p.submit('form'); await p.wait(30); };
+    await add('One'); ok(p.last('askNotifications') && p.$('tMsg').textContent.includes('Reminders are off'), 'asks for notifications after first save');
+    await add('Two'); ok(p.calls.filter(c => c[0] === 'askNotifications').length === 1, 'asks only once');
+    p.click('setBtn'); p.$('sLock').checked = true; p.click('setSave'); await p.wait(40);
+    ok(p.$('tMsg').textContent === 'Lock not turned on', 'says when the lock was not turned on'); }
   // renew the gym with the usual period, paying 4500
   const gym = w.Renew.things.find(x => x.name === 'Gym'); const el = $('t-' + gym.id);
   click(el.querySelector('[data-a=renew]')); el.querySelector('.own input[type=number]').value = '4500';
